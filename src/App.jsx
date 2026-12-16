@@ -63,7 +63,7 @@ export default function App() {
   );
 
   const activePhaseId = getActivePhaseId(hudState.time);
-  const isMacroCzech = hudState.time >= 11.2 && hudState.time <= 14.2;
+  const isMacroCzech = hudState.time >= 14.8 && hudState.time <= 18.0;
   const progressPct = (hudState.time / TIMELINE_DURATION) * 100;
   const totalLangs = languageData.length;
   const sigProgress = Math.max(0, Math.min(1, (hudState.time - 22.4) / 1.5));
@@ -178,7 +178,7 @@ export default function App() {
               className={`detail-btn ${isMacroCzech ? 'is-active' : ''}`}
               onClick={() => {
                 setOrbitEnabled(false);
-                jumpToTime(12.6);
+                jumpToTime(16.4);
               }}
               title="Macro close-up on Czech phrase: Miluji tě"
             >

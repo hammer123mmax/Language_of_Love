@@ -14,11 +14,11 @@ const CAMERA_KEYFRAMES = [
   { t: 5.0, pos: [3.8, 2.5, 6.2], target: [0.0, 1.75, 0.0] },
   { t: 7.0, pos: [-2.8, 0.6, 9.6], target: [0.0, -1.2, 0.0] },
   { t: 9.0, pos: [-3.9, 0.7, 9.2], target: [0.0, -1.4, 0.0] },
-  { t: 10.5, pos: [-3.2, 2.6, 4.0], target: [-1.7, 1.5, 0.35] },
-  { t: 12.6, pos: [-3.55, 1.85, 1.21], target: [-3.08, 1.59, 0.50] },
-  { t: 14.8, pos: [-3.15, 2.55, 3.7], target: [-1.4, 1.2, 0.6] },
-  { t: 17.5, pos: [1.2, 4.8, 8.4], target: [0.0, -0.5, 0.0] },
-  { t: 20.0, pos: [5.6, 5.8, 9.9], target: [0.0, -1.65, 0.0] },
+  { t: 11.4, pos: [-4.4, 3.8, 7.6], target: [0.0, 0.2, 0.0] },
+  { t: 13.8, pos: [-4.0, 3.9, 5.4], target: [-0.8, 1.0, 0.5] },
+  { t: 16.5, pos: [-2.83, 1.77, 2.63], target: [-2.69, 1.53, 1.80] },
+  { t: 18.8, pos: [-1.4, 3.4, 5.2], target: [-0.5, 0.4, 0.4] },
+  { t: 20.6, pos: [3.8, 5.4, 9.2], target: [0.0, -1.35, 0.0] },
   { t: 22.0, pos: [6.0, 6.0, 10.2], target: [0.0, -1.75, 0.0] },
   { t: 25.0, pos: [6.8, 5.8, 9.6], target: [0.0, -1.75, 0.0] },
 ];
@@ -377,11 +377,11 @@ export default function FlowerScene({
 
       const t = timelineRef.current;
 
-      // Update animation uniforms
+      // Update animation uniforms (full open bloom completes at 13.8s before macro zoom)
       const budProgress = smoothstep(0.0, 4.85, t);
       const stemProgress = smoothstep(5.0, 8.85, t);
       const bloomProgress =
-        smoothstep(5.6, 9.0, t) * 0.24 + smoothstep(9.0, 15.2, t) * 0.76;
+        smoothstep(5.6, 9.0, t) * 0.24 + smoothstep(9.0, 13.8, t) * 0.76;
 
       // Seamless loop cross-fade only when continuously playing across loop seam
       const loopFade = isPlayingRef.current
@@ -423,8 +423,8 @@ export default function FlowerScene({
         controls.enabled = false;
         sampleCameraRig(t, rigPos, rigTarget);
 
-        // Smooth macro close-up focusing squarely on the Czech phrase "Miluji tě" (10.6s -> 14.8s)
-        const macroWeight = smoothstep(10.6, 11.7, t) * (1.0 - smoothstep(13.7, 14.8, t));
+        // Zoom onto Czech phrase "Miluji tě" only after the flower has opened completely (14.0s -> 18.8s)
+        const macroWeight = smoothstep(14.0, 15.3, t) * (1.0 - smoothstep(17.5, 18.8, t));
         if (macroWeight > 0.001 && computeHeroCamera(heroWord, bloomProgress, rotAngle, heroCamPos, heroCamTarget)) {
           rigPos.lerp(heroCamPos, macroWeight);
           rigTarget.lerp(heroCamTarget, macroWeight);
