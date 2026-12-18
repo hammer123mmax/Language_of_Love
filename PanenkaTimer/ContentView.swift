@@ -25,7 +25,7 @@ struct ContentView: View {
     }
     var body: some View {
         VStack(spacing: 24) {
-            Text("🥩 Panenka").font(.largeTitle.bold())
+            VStack(spacing: 4) { Text("🥩 Panenka").font(.largeTitle.bold()); Text("pro Maxe").font(.headline).foregroundStyle(.secondary) }
             if startedAt == nil {
                 Text("Váha: \(Int(weight)) g")
                 Slider(value: $weight, in: 300...1000, step: 50)
