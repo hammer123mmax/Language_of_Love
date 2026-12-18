@@ -36,6 +36,14 @@ struct ContentView: View {
     var finished: Bool { stepIndex >= steps.count }
 
     var body: some View {
+        TabView {
+            timerTab.tabItem { Label("Časovač", systemImage: "timer") }
+            SaucesView().tabItem { Label("Omáčky", systemImage: "drop.fill") }
+            TipsView().tabItem { Label("Tipy", systemImage: "lightbulb.fill") }
+        }
+        .tint(.orange)
+    }
+    var timerTab: some View {
         ZStack {
             LinearGradient(colors: [Color(red: 0.08, green: 0.05, blue: 0.05), Color(red: 0.25, green: 0.08, blue: 0.06)], startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
@@ -182,4 +190,66 @@ struct ContentView: View {
         }
     }
     func haptic() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
+}
+
+
+struct Sauce: Identifiable { let id = UUID(); let name: String; let emoji: String; let time: String; let ingredients: [String]; let steps: [String] }
+struct SaucesView: View {
+    let sauces = [
+        Sauce(name: "Houbová smetanová", emoji: "🍄", time: "15 min",
+              ingredients: ["250 g žampionů nebo hříbků", "1 cibule", "200 ml smetany ke šlehání", "máslo, sůl, pepř, tymián"],
+              steps: ["Cibuli zpěň na másle, přidej nakrájené houby a restuj dozlatova.", "Zalij smetanou, osol, opepři a vař 5 minut do zhoustnutí.", "Podávej hned přes nakrájenou panenku."]),
+        Sauce(name: "Pepřová", emoji: "🌶️", time: "10 min",
+              ingredients: ["2 lžíce nakládaného zeleného pepře", "200 ml smetany", "50 ml vývaru", "máslo, sůl"],
+              steps: ["Na výpeku z panenky rozpusť máslo a krátce orestuj pepř.", "Přilij vývar a smetanu, vař do zhoustnutí.", "Dosol podle chuti."]),
+        Sauce(name: "Česnekovo-bylinkové máslo", emoji: "🧄", time: "5 min",
+              ingredients: ["80 g změklého másla", "2 stroužky česneku", "petrželka, sůl, citronová šťáva"],
+              steps: ["Máslo smíchej s prolisovaným česnekem a bylinkami.", "Zabal do fólie a nech ztuhnout v lednici.", "Plátek polož na horkou panenku, sám se rozteče."]),
+        Sauce(name: "Brusinková", emoji: "🫐", time: "10 min",
+              ingredients: ["150 g brusinek (i mražených)", "2 lžíce cukru", "100 ml červeného vína nebo vody", "skořice"],
+              steps: ["Brusinky s cukrem a vínem vař 8 minut.", "Rozmačkej část bobulí vidličkou.", "Skvělá ke zvěřinovému stylu panenky."]),
+        Sauce(name: "Medovo-hořčičná", emoji: "🍯", time: "5 min",
+              ingredients: ["2 lžíce medu", "2 lžíce dijonské hořčice", "100 ml smetany", "sůl"],
+              steps: ["Vše smíchej v rendlíku a krátce prohřej.", "Nenech vařit, jen zhoustnout.", "Sladko-pikantní, děti ji milují."])
+    ]
+    var body: some View {
+        NavigationStack {
+            List(sauces) { sauce in
+                NavigationLink {
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 14) {
+                            Text("\(sauce.emoji) \(sauce.name)").font(.title.bold())
+                            Text("⏱ \(sauce.time)").foregroundStyle(.secondary)
+                            Text("Suroviny").font(.headline)
+                            ForEach(sauce.ingredients, id: \.self) { Text("• \($0)") }
+                            Text("Postup").font(.headline)
+                            ForEach(Array(sauce.steps.enumerated()), id: \.offset) { i, step in Text("\(i + 1). \(step)") }
+                        }.frame(maxWidth: .infinity, alignment: .leading).padding()
+                    }
+                } label: {
+                    HStack { Text(sauce.emoji).font(.title2); VStack(alignment: .leading) { Text(sauce.name).font(.headline); Text(sauce.time).font(.caption).foregroundStyle(.secondary) } }
+                }
+            }.navigationTitle("Omáčky k panence")
+        }
+    }
+}
+struct TipsView: View {
+    let tips = [
+        ("🌡️ Teplota uvnitř", "Růžová 55–58 °C, střední 60–63 °C, propečená 68 °C+. Teploměr je jistota."),
+        ("🧂 Solení", "Osol až těsně před pečením, nebo aspoň 40 minut předem. Mezitím maso pouští vodu."),
+        ("🔥 Rozpálená pánev", "Pánev musí být opravdu horká, jinak se panenka dusí místo opečení."),
+        ("😴 Odpočinek", "Po opečení nech 8 minut odpočinout pod alobalem, šťáva se rozloží a nevyteče."),
+        ("🔪 Krájení", "Krájej kolmo na vlákna na plátky 1,5–2 cm, maso bude křehčí."),
+        ("🥩 Výběr masa", "Hledej panenku bez blan a šlach, sytě růžovou, bez zápachu. Blány předem odstraň."),
+        ("🍳 Přílohy", "Bramborová kaše, pečené brambory, grilovaná zelenina nebo špecle."),
+        ("🍷 Párování", "Lehké červené víno, třeba Frankovka, nebo nealko hroznový mošt.")
+    ]
+    var body: some View {
+        NavigationStack {
+            List(tips, id: \.0) { tip in
+                VStack(alignment: .leading, spacing: 4) { Text(tip.0).font(.headline); Text(tip.1).font(.subheadline).foregroundStyle(.secondary) }
+                    .padding(.vertical, 4)
+            }.navigationTitle("Tipy od Maxe")
+        }
+    }
 }
