@@ -75,14 +75,15 @@ struct ContentView: View {
                 Text("Růžová").tag(0); Text("Střední").tag(1); Text("Propečená").tag(2)
             }.pickerStyle(.segmented)
             VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(steps.enumerated()), id: \.offset) { i, s in
+                ForEach(steps.indices, id: \.self) { i in
+                    let s = steps[i]
                     HStack { Text("\(i + 1). \(s.title)"); Spacer(); Text("\(Int(s.minutes.rounded())) min").foregroundStyle(.secondary) }
                         .font(.subheadline)
                 }
-            }.padding().background(.white.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+            }.padding().background(RoundedRectangle(cornerRadius: 16).fill(Color.white.opacity(0.08)))
             Button { start() } label: {
                 Text("▶  Start").font(.title2.bold()).frame(maxWidth: .infinity).padding()
-                    .background(.orange, in: RoundedRectangle(cornerRadius: 18)).foregroundStyle(.black)
+                    .background(RoundedRectangle(cornerRadius: 18).fill(Color.orange)).foregroundStyle(.black)
             }
             Spacer()
         }
@@ -122,7 +123,7 @@ struct ContentView: View {
             Text("Nakrájej na plátky a dobrou chuť, Maxi.").multilineTextAlignment(.center).foregroundStyle(.secondary)
             Button { reset() } label: {
                 Text("Vařit znovu").font(.title2.bold()).frame(maxWidth: .infinity).padding()
-                    .background(.orange, in: RoundedRectangle(cornerRadius: 18)).foregroundStyle(.black)
+                    .background(RoundedRectangle(cornerRadius: 18).fill(Color.orange)).foregroundStyle(.black)
             }
             Spacer()
         }
@@ -131,7 +132,7 @@ struct ContentView: View {
     func controlButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).font(.headline).frame(maxWidth: .infinity).padding(.vertical, 14)
-                .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 14)).foregroundStyle(.white)
+                .background(RoundedRectangle(cornerRadius: 14).fill(Color.white.opacity(0.12))).foregroundStyle(.white)
         }
     }
     func timeString(_ s: Double) -> String { String(format: "%d:%02d", Int(s) / 60, Int(s) % 60) }
@@ -223,7 +224,7 @@ struct SaucesView: View {
                             Text("Suroviny").font(.headline)
                             ForEach(sauce.ingredients, id: \.self) { Text("• \($0)") }
                             Text("Postup").font(.headline)
-                            ForEach(Array(sauce.steps.enumerated()), id: \.offset) { i, step in Text("\(i + 1). \(step)") }
+                            ForEach(sauce.steps.indices, id: \.self) { i in Text("\(i + 1). \(sauce.steps[i])") }
                         }.frame(maxWidth: .infinity, alignment: .leading).padding()
                     }
                 } label: {
@@ -234,20 +235,21 @@ struct SaucesView: View {
     }
 }
 struct TipsView: View {
-    let tips = [
-        ("🌡️ Teplota uvnitř", "Růžová 55–58 °C, střední 60–63 °C, propečená 68 °C+. Teploměr je jistota."),
-        ("🧂 Solení", "Osol až těsně před pečením, nebo aspoň 40 minut předem. Mezitím maso pouští vodu."),
-        ("🔥 Rozpálená pánev", "Pánev musí být opravdu horká, jinak se panenka dusí místo opečení."),
-        ("😴 Odpočinek", "Po opečení nech 8 minut odpočinout pod alobalem, šťáva se rozloží a nevyteče."),
-        ("🔪 Krájení", "Krájej kolmo na vlákna na plátky 1,5–2 cm, maso bude křehčí."),
-        ("🥩 Výběr masa", "Hledej panenku bez blan a šlach, sytě růžovou, bez zápachu. Blány předem odstraň."),
-        ("🍳 Přílohy", "Bramborová kaše, pečené brambory, grilovaná zelenina nebo špecle."),
-        ("🍷 Párování", "Lehké červené víno, třeba Frankovka, nebo nealko hroznový mošt.")
+    struct Tip: Identifiable { let id = UUID(); let title: String; let text: String }
+    let tips: [Tip] = [
+        Tip(title: "🌡️ Teplota uvnitř", text: "Růžová 55–58 °C, střední 60–63 °C, propečená 68 °C+. Teploměr je jistota."),
+        Tip(title: "🧂 Solení", text: "Osol až těsně před pečením, nebo aspoň 40 minut předem. Mezitím maso pouští vodu."),
+        Tip(title: "🔥 Rozpálená pánev", text: "Pánev musí být opravdu horká, jinak se panenka dusí místo opečení."),
+        Tip(title: "😴 Odpočinek", text: "Po opečení nech 8 minut odpočinout pod alobalem, šťáva se rozloží a nevyteče."),
+        Tip(title: "🔪 Krájení", text: "Krájej kolmo na vlákna na plátky 1,5–2 cm, maso bude křehčí."),
+        Tip(title: "🥩 Výběr masa", text: "Hledej panenku bez blan a šlach, sytě růžovou, bez zápachu. Blány předem odstraň."),
+        Tip(title: "🍳 Přílohy", text: "Bramborová kaše, pečené brambory, grilovaná zelenina nebo špecle."),
+        Tip(title: "🍷 Párování", text: "Lehké červené víno, třeba Frankovka, nebo nealko hroznový mošt.")
     ]
     var body: some View {
         NavigationStack {
-            List(tips, id: \.0) { tip in
-                VStack(alignment: .leading, spacing: 4) { Text(tip.0).font(.headline); Text(tip.1).font(.subheadline).foregroundStyle(.secondary) }
+            List(tips) { tip in
+                VStack(alignment: .leading, spacing: 4) { Text(tip.title).font(.headline); Text(tip.text).font(.subheadline).foregroundStyle(.secondary) }
                     .padding(.vertical, 4)
             }.navigationTitle("Tipy od Maxe")
         }
